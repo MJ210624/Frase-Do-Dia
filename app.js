@@ -1,56 +1,36 @@
-const express = require('express')
-const app = express()
+const express = require('express');
+const axios = require('axios');
+const path = require('path');
+
+const app = express();
+const PORT = 3000;
+
 app.set('view engine', 'ejs');
-const axios = require('axios')
-const PORT = 3000
+app.set('views', path.join(__dirname, 'views'));
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/', async (req, res) => {
+    try {
+        const response = await axios.get(
+            'https://ron-swanson-quotes.herokuapp.com/v2/quotes'
+        );
+
+        const quote = response.data[0];
+
+        res.render('index', {
+            quote
+        });
+
+    } catch (error) {
+
+        res.render('index', {
+            quote: 'Nunca meio faça duas coisas. Faça uma coisa inteira.'
+        });
+
+    }
+});
 
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`)
-})
-
-app.use(express.urlencoded({ extended: true }))
-
-// URL da API
-const API_URL = 'https://potential-trout-6xgrr4rwwvxh5rrw-8000.app.github.dev' 
-
-// form
-app.get('/', async (req, res) => {
-    res.render('index');
-})
-
-app.post('/who', async (req, res) => {
-  const username = req.body.username
-  console.log(`Variável username recebida do form: ${username}`)
-
-  try {
-    const response = await axios.get(`${API_URL}/v1/hi/user/:${username}`)
-    //console.log(response)
-    res.render('message', {msg: response.data.msg});
-  } catch (err) {
-    res.send('Erro ao acessar API.')
-  }
-})
-
-app.post('/whobypost', (req, res) => {
-    const username = req.body.username
-    const url_ = `${API_URL}/v1/hi`
-    console.log(`Variável username recebida do form: ${username}`)
-    axios({
-        method: 'post',
-        url: url_,
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        data: {
-            name: `${username}`
-        }
-    })
-    .then(response => {
-        //console.log(response)
-        res.render('message', {msg: response.data.msg});
-    })
-    .catch(err => {
-        console.error(err.message)
-        res.send('Erro ao acessar API.')
-    })
-})
+    console.log(`Servidor executando em http://localhost:${PORT}`);
+});
